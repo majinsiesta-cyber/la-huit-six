@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>La huit six</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background-color: #09090b;
+      color: #f4f4f5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    .card-hover {
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-4px);
+      border-color: rgba(239, 68, 68, 0.5);
+      box-shadow: 0 10px 25px -5px rgba(239, 68, 68, 0.15);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-red-500/30 selection:text-red-200">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-zinc-800/80 bg-zinc-950/80 backdrop-blur-md">
+    <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
+      <a href="#top" class="flex h-9 w-9 items-center justify-center rounded-full border border-zinc-800 bg-zinc-900/70 text-zinc-400 transition hover:border-zinc-700 hover:text-white" title="Haut de page">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+        </svg>
+      </a>
+
+      <h1 class="text-lg font-semibold tracking-wide text-zinc-100 sm:text-xl">
+        La huit six
+      </h1>
+
+      <button id="toggleSearch" class="flex h-9 w-9 items-center justify-center rounded-full border border-zinc-800 bg-zinc-900/70 text-zinc-400 transition hover:border-zinc-700 hover:text-white" title="Rechercher un volume">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Barre de recherche dépliable -->
+    <div id="searchBar" class="hidden border-t border-zinc-800/60 bg-zinc-950/95 px-4 py-3">
+      <div class="mx-auto max-w-5xl">
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Filtrer par numéro de volume (ex: 4)..."
+          class="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-red-500/60"
+        />
+      </div>
+    </div>
+  </header>
+
+  <!-- Grille des Volumes -->
+  <main id="top" class="mx-auto max-w-5xl px-4 py-8 pb-16">
+    <div id="volumeGrid" class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 md:gap-5">
+      <!-- Les 14 volumes sont générés automatiquement ici -->
+    </div>
+  </main>
+
+  <script>
+    const REDIRECT_URL = "https://novel-trad.online/series.html?id=86-eighty-six-mtyhv33d";
+
+    // Génération des 14 volumes (jpg de 1 à 13, webp pour le 14)
+    const volumes = Array.from({ length: 14 }, (_, i) => {
+      const num = i + 1;
+      const ext = num === 14 ? "webp" : "jpg";
+      let badge = null;
+      let badgeClass = "";
+
+      if (num === 1) {
+        badge = "Commencer depuis le début";
+        badgeClass = "bg-emerald-500/90 text-white";
+      } else if (num === 4) {
+        badge = "Reprendre après l'anime";
+        badgeClass = "bg-red-600/90 text-white";
+      }
+
+      return {
+        num,
+        title: `Volume ${num}`,
+        subtitle: "86 - Eighty-Six",
+        image: `images/vol${num}.${ext}`,
+        badge,
+        badgeClass
+      };
+    });
+
+    const grid = document.getElementById("volumeGrid");
+
+    function renderVolumes(list) {
+      grid.innerHTML = list.map(vol => `
+        <a
+          href="${REDIRECT_URL}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="card-hover group relative flex flex-col overflow-hidden rounded-2xl border border-zinc-800/90 bg-zinc-900/60"
+        >
+          <div class="relative aspect-[2/3] w-full overflow-hidden bg-zinc-900">
+            <img
+              src="${vol.image}"
+              alt="86 - Eighty-Six ${vol.title}"
+              loading="lazy"
+              class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-transparent to-transparent"></div>
+
+            ${vol.badge ? `
+              <span class="absolute left-2 top-2 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide shadow-md backdrop-blur-sm ${vol.badgeClass}">
+                ${vol.badge}
+              </span>
+            ` : ""}
+          </div>
+
+          <div class="flex flex-1 flex-col justify-between p-3">
+            <div>
+              <h2 class="text-sm font-semibold text-zinc-100 group-hover:text-red-400 transition">
+                ${vol.title}
+              </h2>
+              <p class="mt-0.5 text-xs text-zinc-500">${vol.subtitle}</p>
+            </div>
+          </div>
+        </a>
+      `).join("");
+    }
+
+    // Affichage initial
+    renderVolumes(volumes);
+
+    // Gestion de la barre de recherche
+    const toggleBtn = document.getElementById("toggleSearch");
+    const searchBar = document.getElementById("searchBar");
+    const searchInput = document.getElementById("searchInput");
+
+    toggleBtn.addEventListener("click", () => {
+      searchBar.classList.toggle("hidden");
+      if (!searchBar.classList.contains("hidden")) {
+        searchInput.focus();
+      }
+    });
+
+    searchInput.addEventListener("input", (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      const filtered = volumes.filter(v =>
+        v.title.toLowerCase().includes(q) || String(v.num).includes(q)
+      );
+      renderVolumes(filtered);
+    });
+  </script>
+</body>
+</html>
